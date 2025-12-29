@@ -1,0 +1,348 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Native calendar styling (input type="date") */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  right: 0;
+}
+
+input[type="date"] {
+  position: relative;
+}
+
+input[type="date"]::-webkit-datetime-edit {
+  padding: 0;
+}
+
+input[type="date"]::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+
+input[type="date"]::-webkit-datetime-edit-text {
+  color: rgb(107 114 128);
+  padding: 0 0.3em;
+}
+
+input[type="date"]::-webkit-datetime-edit-month-field {
+  color: rgb(107 114 128);
+}
+
+input[type="date"]::-webkit-datetime-edit-day-field {
+  color: rgb(107 114 128);
+}
+
+input[type="date"]::-webkit-datetime-edit-year-field {
+  color: rgb(107 114 128);
+}
+
+input[type="date"]:focus::-webkit-datetime-edit-text {
+  color: rgb(59 130 246);
+}
+
+input[type="date"]:focus::-webkit-datetime-edit-month-field {
+  color: rgb(59 130 246);
+}
+
+input[type="date"]:focus::-webkit-datetime-edit-day-field {
+  color: rgb(59 130 246);
+}
+
+input[type="date"]:focus::-webkit-datetime-edit-year-field {
+  color: rgb(59 130 246);
+}
+
+/* Dark mode */
+.dark input[type="date"]::-webkit-datetime-edit-text {
+  color: rgb(156 163 175);
+}
+
+.dark input[type="date"]::-webkit-datetime-edit-month-field {
+  color: rgb(156 163 175);
+}
+
+.dark input[type="date"]::-webkit-datetime-edit-day-field {
+  color: rgb(156 163 175);
+}
+
+.dark input[type="date"]::-webkit-datetime-edit-year-field {
+  color: rgb(156 163 175);
+}
+
+.dark input[type="date"]:focus::-webkit-datetime-edit-text {
+  color: rgb(96 165 250);
+}
+
+.dark input[type="date"]:focus::-webkit-datetime-edit-month-field {
+  color: rgb(96 165 250);
+}
+
+.dark input[type="date"]:focus::-webkit-datetime-edit-day-field {
+  color: rgb(96 165 250);
+}
+
+.dark input[type="date"]:focus::-webkit-datetime-edit-year-field {
+  color: rgb(96 165 250);
+}
+
+/* Time input styling (input type="time") */
+input[type="time"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  right: 0;
+}
+
+input[type="time"] {
+  position: relative;
+}
+
+input[type="time"]::-webkit-datetime-edit {
+  padding: 0;
+}
+
+input[type="time"]::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+
+input[type="time"]::-webkit-datetime-edit-text {
+  color: rgb(107 114 128);
+  padding: 0 0.3em;
+}
+
+input[type="time"]::-webkit-datetime-edit-hour-field {
+  color: rgb(107 114 128);
+}
+
+input[type="time"]::-webkit-datetime-edit-minute-field {
+  color: rgb(107 114 128);
+}
+
+input[type="time"]:focus::-webkit-datetime-edit-text {
+  color: rgb(59 130 246);
+}
+
+input[type="time"]:focus::-webkit-datetime-edit-hour-field {
+  color: rgb(59 130 246);
+}
+
+input[type="time"]:focus::-webkit-datetime-edit-minute-field {
+  color: rgb(59 130 246);
+}
+
+/* Dark mode para time */
+.dark input[type="time"]::-webkit-datetime-edit-text {
+  color: rgb(156 163 175);
+}
+
+.dark input[type="time"]::-webkit-datetime-edit-hour-field {
+  color: rgb(156 163 175);
+}
+
+.dark input[type="time"]::-webkit-datetime-edit-minute-field {
+  color: rgb(156 163 175);
+}
+
+.dark input[type="time"]:focus::-webkit-datetime-edit-text {
+  color: rgb(96 165 250);
+}
+
+.dark input[type="time"]:focus::-webkit-datetime-edit-hour-field {
+  color: rgb(96 165 250);
+}
+
+.dark input[type="time"]:focus::-webkit-datetime-edit-minute-field {
+  color: rgb(96 165 250);
+}
+
+/* ============================================
+   ESTILIZAÇÃO DO CALENDÁRIO NATIVO (POPUP)
+   ============================================ */
+
+/* Style the date input calendar popup */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  right: 0;
+  z-index: 1;
+}
+
+/* Style the calendar popup when open */
+input[type="date"]:focus::-webkit-calendar-picker-indicator {
+  background: transparent;
+}
+
+/* Styles for native calendar (Chrome/Edge) */
+input[type="date"]::-webkit-calendar-picker-indicator::before {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'/%3E%3C/svg%3E") no-repeat center;
+  background-size: contain;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Style the calendar popup using shadow DOM (limited) */
+/* Note: Native calendar is rendered in a shadow DOM, so we have limitations */
+input[type="date"] {
+  color-scheme: light dark;
+}
+
+/* ============================================
+   ESTILIZAÇÃO DO SELETOR DE HORA NATIVO (POPUP)
+   ============================================ */
+
+/* Estilizar o seletor de hora popup do input time */
+input[type="time"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  right: 0;
+  z-index: 1;
+}
+
+input[type="time"] {
+  color-scheme: light dark;
+}
+
+/* ============================================
+   ESTILOS GLOBAIS PARA POPUPS NATIVOS
+   ============================================ */
+
+/* Aplicar tema dark/light aos popups nativos */
+@media (prefers-color-scheme: dark) {
+  input[type="date"],
+  input[type="time"] {
+    color-scheme: dark;
+  }
+}
+
+/* Style input containers for better integration */
+.date-input-wrapper,
+.time-input-wrapper {
+  position: relative;
+}
+
+/* Adicionar overlay customizado quando o popup estiver aberto */
+input[type="date"]:focus::after,
+input[type="time"]:focus::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.1);
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+/* ============================================
+   MELHORIAS ADICIONAIS PARA OS INPUTS
+   ============================================ */
+
+/* Garantir que os inputs tenham tamanho de fonte adequado */
+input[type="date"],
+input[type="time"] {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* Estilizar o placeholder dos inputs */
+input[type="date"]:invalid::-webkit-datetime-edit,
+input[type="time"]:invalid::-webkit-datetime-edit {
+  color: rgb(156 163 175);
+}
+
+.dark input[type="date"]:invalid::-webkit-datetime-edit,
+.dark input[type="time"]:invalid::-webkit-datetime-edit {
+  color: rgb(107 114 128);
+}
+
+/* Smooth animation on focus */
+input[type="date"],
+input[type="time"] {
+  transition: all 0.2s ease-in-out;
+}
+
+/* Estilizar o estado hover */
+input[type="date"]:hover:not(:disabled),
+input[type="time"]:hover:not(:disabled) {
+  border-color: rgb(156 163 175);
+}
+
+.dark input[type="date"]:hover:not(:disabled),
+.dark input[type="time"]:hover:not(:disabled) {
+  border-color: rgb(75 85 99);
+}
+
+/* Improve appearance when disabled */
+input[type="date"]:disabled,
+input[type="time"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background-color: rgb(243 244 246);
+}
+
+.dark input[type="date"]:disabled,
+.dark input[type="time"]:disabled {
+  background-color: rgb(31 41 55);
+}
+
+/* ============================================
+   NOTA IMPORTANTE SOBRE LIMITAÇÕES
+   ============================================ */
+/*
+  IMPORTANTE: Os popups de calendário e hora são renderizados pelo navegador
+  em Shadow DOM, o que limita significativamente a capacidade de estilização.
+  
+  As opções disponíveis são:
+  1. Usar color-scheme para tema dark/light
+  2. Estilizar os campos de edição (webkit-datetime-edit)
+  3. Ocultar o ícone nativo e usar SVG customizado
+  
+  Para estilização completa dos popups, seria necessário usar uma biblioteca
+  como react-datepicker ou criar um componente customizado do zero.
+  
+  Este CSS aplica o máximo de estilização possível sem bibliotecas externas.
+*/
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Garantir quebra de palavras longas para evitar overflow */
+.word-break-break-word {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
