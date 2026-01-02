@@ -74,7 +74,7 @@ const EventsPopup = ({ isOpen, onClose, events, date, onItemClick }: EventsPopup
                     )}
                     <div className="flex items-center gap-3 text-xs opacity-80">
                       {!isNote && 'hour' in item && <span>🕐 {item.hour}</span>}
-                      <span className={`px-2 py-0.5 rounded ${priority.bgColor} ${priority.color}`}>
+                      <span className={`px-2 py-0.5 rounded font-medium ${priority.bgColor} ${priority.color}`}>
                         {isNote ? '📝 Nota' : priority.label}
                       </span>
                     </div>

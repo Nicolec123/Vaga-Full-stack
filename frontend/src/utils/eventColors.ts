@@ -170,32 +170,32 @@ export interface PriorityConfig {
 export const priorityConfigs: Record<EventPriority, PriorityConfig> = {
   normal: {
     label: 'Normal',
-    color: 'text-gray-600 dark:text-gray-400',
-    bgColor: 'bg-gray-100 dark:bg-gray-700',
+    color: 'text-gray-700 dark:text-gray-200',
+    bgColor: 'bg-gray-100 dark:bg-gray-600',
   },
   importante: {
     label: 'Importante',
-    color: 'text-amber-600 dark:text-amber-400',
-    bgColor: 'bg-amber-100 dark:bg-amber-900/30',
+    color: 'text-amber-700 dark:text-amber-200',
+    bgColor: 'bg-amber-100 dark:bg-amber-800/70',
   },
   urgente: {
     label: 'Urgente',
-    color: 'text-red-600 dark:text-red-400',
-    bgColor: 'bg-red-100 dark:bg-red-900/30',
+    color: 'text-red-700 dark:text-red-200',
+    bgColor: 'bg-red-100 dark:bg-red-800/70',
   },
   lembrete: {
     label: 'Lembrete',
-    color: 'text-blue-600 dark:text-blue-400',
-    bgColor: 'bg-blue-100 dark:bg-blue-900/30',
+    color: 'text-blue-700 dark:text-blue-200',
+    bgColor: 'bg-blue-100 dark:bg-blue-800/70',
   },
   reuniao: {
     label: 'Reunião',
-    color: 'text-purple-600 dark:text-purple-400',
-    bgColor: 'bg-purple-100 dark:bg-purple-900/30',
+    color: 'text-purple-700 dark:text-purple-200',
+    bgColor: 'bg-purple-100 dark:bg-purple-800/70',
   },
   pessoal: {
     label: 'Pessoal',
-    color: 'text-emerald-600 dark:text-emerald-400',
-    bgColor: 'bg-emerald-100 dark:bg-emerald-900/30',
+    color: 'text-emerald-700 dark:text-emerald-200',
+    bgColor: 'bg-emerald-100 dark:bg-emerald-800/70',
   },
 };
