@@ -21,13 +21,13 @@ app.use('/api/events', calendarItemRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'OK', message: 'Calendar API is running' });
+  res.json({ status: 'OK', message: 'API do Calendário está rodando' });
 });
 
 // Connect to database and start server
 connectDatabase().then(() => {
   app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+    console.log(`Servidor rodando em http://localhost:${PORT}`);
   });
 });
 

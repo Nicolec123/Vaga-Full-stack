@@ -9,7 +9,7 @@ export const connectDatabase = async (): Promise<void> => {
     const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/calendar-app';
     
     if (!mongoUri) {
-      throw new Error('MONGODB_URI is not defined in environment variables');
+      throw new Error('MONGODB_URI não está definida nas variáveis de ambiente');
     }
 
     // Recommended Mongoose connection options
@@ -21,29 +21,29 @@ export const connectDatabase = async (): Promise<void> => {
 
     await mongoose.connect(mongoUri, options);
     
-    console.log('MongoDB connected successfully');
-    console.log(`Database: ${mongoose.connection.name}`);
+    console.log('MongoDB conectado com sucesso');
+    console.log(`Banco de dados: ${mongoose.connection.name}`);
     console.log(`Host: ${mongoose.connection.host}:${mongoose.connection.port}`);
     
     // Event listeners to monitor connection status
     mongoose.connection.on('error', (err) => {
-      console.error('MongoDB connection error:', err);
+      console.error('Erro de conexão com MongoDB:', err);
     });
 
     mongoose.connection.on('disconnected', () => {
-      console.warn('MongoDB disconnected');
+      console.warn('MongoDB desconectado');
     });
 
     mongoose.connection.on('reconnected', () => {
-      console.log(' MongoDB reconnected');
+      console.log('MongoDB reconectado');
     });
 
   } catch (error) {
-    console.error('MongoDB connection error:', error);
-    console.error('Please check:');
-    console.error('   1. MongoDB is running');
-    console.error('   2. Connection URI is correct in .env file');
-    console.error('   3. Credentials are correct (if using MongoDB Atlas)');
+    console.error('Erro de conexão com MongoDB:', error);
+    console.error('Por favor, verifique:');
+    console.error('   1. O MongoDB está rodando');
+    console.error('   2. A URI de conexão está correta no arquivo .env');
+    console.error('   3. As credenciais estão corretas (se estiver usando MongoDB Atlas)');
     process.exit(1);
   }
 };

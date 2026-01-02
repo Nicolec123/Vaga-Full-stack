@@ -8,9 +8,10 @@ interface EventsPopupProps {
   onClose: () => void;
   events: CalendarItemType[];
   date: string;
+  onItemClick?: (item: CalendarItemType) => void;
 }
 
-const EventsPopup = ({ isOpen, onClose, events, date }: EventsPopupProps) => {
+const EventsPopup = ({ isOpen, onClose, events, date, onItemClick }: EventsPopupProps) => {
   if (!isOpen || events.length === 0) return null;
 
   return (
@@ -50,27 +51,32 @@ const EventsPopup = ({ isOpen, onClose, events, date }: EventsPopupProps) => {
                   key={item._id}
                   className={`p-3 rounded-lg border-2 ${colors.bg} ${colors.text} ${colors.border || 'border-transparent'} shadow-sm ${isNote ? 'border-dashed opacity-75' : ''}`}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex-1 min-w-0 overflow-hidden">
-                      <div className="flex items-center gap-2 mb-1">
+                  <div 
+                    className="flex-1 min-w-0 overflow-hidden cursor-pointer"
+                    onClick={() => onItemClick && onItemClick(item)}
+                  >
+                    <div className="flex items-center gap-2 mb-1">
+                      <div className="flex-shrink-0 w-5 h-5 bg-white dark:bg-gray-700 border-2 border-black dark:border-white rounded flex items-center justify-center">
                         {isNote ? (
-                          <svg className="w-4 h-4 text-gray-500 dark:text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                          <svg className="w-3 h-3 text-black dark:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                           </svg>
                         ) : (
-                          <PriorityIcon priority={item.priority} className="w-4 h-4 flex-shrink-0" />
+                          <div className="text-black dark:text-white [&_span]:text-black [&_span]:dark:text-white [&_svg]:text-black [&_svg]:dark:text-white">
+                            <PriorityIcon priority={item.priority} className="w-3 h-3" />
+                          </div>
                         )}
-                        <span className="font-semibold text-sm break-words overflow-wrap-anywhere min-w-0">{item.title}</span>
                       </div>
-                      {item.description && (
-                        <p className="text-xs opacity-90 mb-1 break-words overflow-wrap-anywhere word-break-break-word">{item.description}</p>
-                      )}
-                      <div className="flex items-center gap-3 text-xs opacity-80">
-                        {!isNote && 'hour' in item && <span>🕐 {item.hour}</span>}
-                        <span className={`px-2 py-0.5 rounded ${priority.bgColor} ${priority.color}`}>
-                          {isNote ? '📝 Nota' : priority.label}
-                        </span>
-                      </div>
+                      <span className="font-semibold text-sm break-words overflow-wrap-anywhere min-w-0">{item.title}</span>
+                    </div>
+                    {item.description && (
+                      <p className="text-xs opacity-90 mb-1 break-words overflow-wrap-anywhere word-break-break-word">{item.description}</p>
+                    )}
+                    <div className="flex items-center gap-3 text-xs opacity-80">
+                      {!isNote && 'hour' in item && <span>🕐 {item.hour}</span>}
+                      <span className={`px-2 py-0.5 rounded ${priority.bgColor} ${priority.color}`}>
+                        {isNote ? '📝 Nota' : priority.label}
+                      </span>
                     </div>
                   </div>
                 </div>

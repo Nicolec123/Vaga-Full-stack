@@ -22,10 +22,10 @@ const CalendarItemSchema: Schema = new Schema({
   ...BaseItemSchemaFields,
   type: {
     type: String,
-    required: [true, 'Type is required'],
+    required: [true, 'Tipo é obrigatório'],
     enum: {
       values: ['event', 'note'],
-      message: 'Type must be either "event" or "note"'
+      message: 'Tipo deve ser "event" ou "note"'
     },
     default: 'event'
   },
@@ -35,9 +35,9 @@ const CalendarItemSchema: Schema = new Schema({
     required: function(this: ICalendarItem) {
       return this.type === 'event';
     },
-    match: [/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, 'Hour must be in HH:MM format (24-hour)']
+    match: [/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, 'Hora deve estar no formato HH:MM (24 horas)']
   }
-});
+} as any);
 
 // Update updated_at timestamp before saving
 CalendarItemSchema.pre('save', function(next) {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { CalendarItemType } from '../types/Event';
 import { 
   getDaysInMonth, 
@@ -17,15 +17,35 @@ interface CalendarProps {
   items: CalendarItemType[];
   onDayClick: (date: Date) => void;
   onItemClick: (item: CalendarItemType) => void;
+  onMonthChange?: (year: number, month: number) => void;
 }
 
-const Calendar = ({ items, onDayClick, onItemClick }: CalendarProps) => {
+const Calendar = ({ items, onDayClick, onItemClick, onMonthChange }: CalendarProps) => {
   const [currentDate, setCurrentDate] = useState(new Date());
+  
+  // Notifica o componente pai quando o mês muda
+  // Permite que o App.tsx carregue os dados do novo mês sob demanda
+  useEffect(() => {
+    if (onMonthChange) {
+      onMonthChange(currentDate.getFullYear(), currentDate.getMonth());
+    }
+  }, [currentDate, onMonthChange]);
   const [eventsPopup, setEventsPopup] = useState<{ isOpen: boolean; events: CalendarItemType[]; date: string }>({
     isOpen: false,
     events: [],
     date: '',
   });
+
+  // Atualiza eventos do popup quando items mudam 
+  useEffect(() => {
+    if (eventsPopup.isOpen && eventsPopup.date) {
+      const dayItems = items.filter(item => item.date === eventsPopup.date);
+      setEventsPopup(prev => ({
+        ...prev,
+        events: dayItems
+      }));
+    }
+  }, [items, eventsPopup.isOpen, eventsPopup.date]);
 
   const daysInMonth = getDaysInMonth(currentDate);
   const firstDay = getFirstDayOfMonth(currentDate);
@@ -334,6 +354,7 @@ const Calendar = ({ items, onDayClick, onItemClick }: CalendarProps) => {
         onClose={() => setEventsPopup({ isOpen: false, events: [], date: '' })}
         events={eventsPopup.events}
         date={eventsPopup.date}
+        onItemClick={onItemClick}
       />
     </div>
   );

@@ -9,6 +9,7 @@ interface ConfirmDialogProps {
   confirmText?: string;
   cancelText?: string;
   icon?: ReactNode;
+  variant?: 'warning' | 'danger';
 }
 
 const ConfirmDialog = ({
@@ -20,6 +21,7 @@ const ConfirmDialog = ({
   confirmText = 'Confirmar',
   cancelText = 'Cancelar',
   icon,
+  variant = 'warning',
 }: ConfirmDialogProps) => {
   if (!isOpen) return null;
 
@@ -35,7 +37,7 @@ const ConfirmDialog = ({
           {/* Icon and Title */}
           <div className="flex flex-col items-center text-center mb-6">
             {icon && (
-              <div className="mb-4 p-3 rounded-full bg-yellow-100 dark:bg-yellow-900/30">
+              <div className={`mb-4 p-3 rounded-full ${variant === 'danger' ? 'bg-red-100 dark:bg-red-900/30' : 'bg-yellow-100 dark:bg-yellow-900/30'}`}>
                 {icon}
               </div>
             )}
@@ -57,7 +59,11 @@ const ConfirmDialog = ({
             </button>
             <button
               onClick={handleConfirm}
-              className="flex-1 px-4 py-2.5 bg-yellow-500 dark:bg-yellow-600 text-white rounded-lg hover:bg-yellow-600 dark:hover:bg-yellow-700 transition-colors font-medium shadow-md hover:shadow-lg"
+              className={`flex-1 px-4 py-2.5 text-white rounded-lg transition-colors font-medium shadow-md hover:shadow-lg ${
+                variant === 'danger' 
+                  ? 'bg-red-500 dark:bg-red-600 hover:bg-red-600 dark:hover:bg-red-700' 
+                  : 'bg-yellow-500 dark:bg-yellow-600 hover:bg-yellow-600 dark:hover:bg-yellow-700'
+              }`}
             >
               {confirmText}
             </button>

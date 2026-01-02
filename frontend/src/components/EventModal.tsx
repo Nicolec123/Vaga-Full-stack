@@ -151,7 +151,7 @@ const EventModal = ({
       );
       return conflict || null;
     } catch (error) {
-      console.error('Error checking time conflict:', error);
+      console.error('Erro ao verificar conflito de horário:', error);
       return null;
     }
   };

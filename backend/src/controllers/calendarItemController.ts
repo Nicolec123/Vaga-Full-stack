@@ -3,15 +3,39 @@ import CalendarItem, { ICalendarItem } from '../models/CalendarItem';
 import { CreateCalendarItemDTO, ItemType } from '../types/Event';
 
 /**
- * Get all calendar items (events and notes)
- * Returns items sorted by date and hour
+ * Busca os itens do calendArio (eventos e notas).
+ * 
+ * Pode receber year e month na query para evitar carregar
+ * tudo de uma vez e melhorar a performance.
+ * 
+ * A ideia é o frontend buscar apenas o mês atual
+ * e carregar outros meses conforme o usuário navega.
  */
+
 export const getAllItems = async (req: Request, res: Response): Promise<void> => {
   try {
-    const items = await CalendarItem.find().sort({ date: 1, hour: 1 });
+    const { year, month } = req.query;
+    let query: any = {};
+    
+    // Filtra por ano e mês se dados pela query
+    if (year && month) {
+      const yearNum = parseInt(year as string);
+      const monthNum = parseInt(month as string);
+      const startDate = `${yearNum}-${String(monthNum + 1).padStart(2, '0')}-01`;
+      // Obtém último dia do mês
+      const lastDay = new Date(yearNum, monthNum + 1, 0).getDate();
+      const endDate = `${yearNum}-${String(monthNum + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+      query.date = { $gte: startDate, $lte: endDate };
+    } else if (year) {
+      // Filtra apenas por ano
+      const yearNum = parseInt(year as string);
+      query.date = { $gte: `${yearNum}-01-01`, $lte: `${yearNum}-12-31` };
+    }
+    
+    const items = await CalendarItem.find(query).sort({ date: 1, hour: 1 });
     res.json(items);
   } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch items', message: error instanceof Error ? error.message : 'Unknown error' });
+    res.status(500).json({ error: 'Erro ao buscar itens', message: error instanceof Error ? error.message : 'Erro desconhecido' });
   }
 };
 
@@ -22,12 +46,12 @@ export const getItemById = async (req: Request, res: Response): Promise<void> =>
   try {
     const item = await CalendarItem.findById(req.params.id);
     if (!item) {
-      res.status(404).json({ error: 'Item not found' });
+      res.status(404).json({ error: 'Item não encontrado' });
       return;
     }
     res.json(item);
   } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch item', message: error instanceof Error ? error.message : 'Unknown error' });
+    res.status(500).json({ error: 'Erro ao buscar item', message: error instanceof Error ? error.message : 'Erro desconhecido' });
   }
 };
 
@@ -44,24 +68,24 @@ const validateItemDate = (dateString: string, type: ItemType = 'event'): { valid
   const currentMonth = today.getMonth();
   
   if (isNaN(date.getTime())) {
-    return { valid: false, message: 'Invalid date' };
+    return { valid: false, message: 'Data inválida' };
   }
   
   if (date.getFullYear() < 2025) {
-    return { valid: false, message: 'Date must be from year 2025 onwards' };
+    return { valid: false, message: 'A data deve ser a partir do ano 2025' };
   }
   
   if (type === 'event') {
     // Events cannot be scheduled for past months of current year
     if (date.getFullYear() === currentYear) {
       if (date.getMonth() < currentMonth) {
-        return { valid: false, message: 'Events cannot be scheduled for past months of the current year.' };
+        return { valid: false, message: 'Eventos não podem ser agendados para meses passados do ano atual.' };
       }
     }
   } else if (type === 'note') {
     // Notes cannot be created for past years
     if (date.getFullYear() < currentYear) {
-      return { valid: false, message: 'Notes cannot be created for past years.' };
+      return { valid: false, message: 'Notas não podem ser criadas para anos passados.' };
     }
   }
   
@@ -93,7 +117,7 @@ export const createItem = async (req: Request, res: Response): Promise<void> => 
     
     // Validate required fields
     if (!itemData.title || !itemData.theme_color || !itemData.priority || !itemData.date) {
-      res.status(400).json({ error: 'Title, theme color, priority, and date are required' });
+      res.status(400).json({ error: 'Título, cor do tema, prioridade e data são obrigatórios' });
       return;
     }
     
@@ -102,7 +126,7 @@ export const createItem = async (req: Request, res: Response): Promise<void> => 
     
     // Validate hour for events
     if (type === 'event' && !itemData.hour) {
-      res.status(400).json({ error: 'Hour is required for events' });
+      res.status(400).json({ error: 'Hora é obrigatória para eventos' });
       return;
     }
     
@@ -132,10 +156,10 @@ export const createItem = async (req: Request, res: Response): Promise<void> => 
   } catch (error: any) {
     if (error.name === 'ValidationError') {
       const messages = Object.values(error.errors).map((err: any) => err.message);
-      res.status(400).json({ error: 'Validation error', messages });
+      res.status(400).json({ error: 'Erro de validação', messages });
       return;
     }
-    res.status(500).json({ error: 'Failed to create item', message: error.message });
+    res.status(500).json({ error: 'Erro ao criar item', message: error.message });
   }
 };
 
@@ -150,7 +174,7 @@ export const updateItem = async (req: Request, res: Response): Promise<void> => 
     // Check if item exists
     const existingItem = await CalendarItem.findById(itemId);
     if (!existingItem) {
-      res.status(404).json({ error: 'Item not found' });
+      res.status(404).json({ error: 'Item não encontrado' });
       return;
     }
     
@@ -160,7 +184,7 @@ export const updateItem = async (req: Request, res: Response): Promise<void> => 
     
     // Validate hour for events
     if (type === 'event' && !itemData.hour && !existingItem.hour) {
-      res.status(400).json({ error: 'Hour is required for events' });
+      res.status(400).json({ error: 'Hora é obrigatória para eventos' });
       return;
     }
     
@@ -193,7 +217,7 @@ export const updateItem = async (req: Request, res: Response): Promise<void> => 
     );
     
     if (!item) {
-      res.status(404).json({ error: 'Item not found' });
+      res.status(404).json({ error: 'Item não encontrado' });
       return;
     }
     
@@ -201,10 +225,10 @@ export const updateItem = async (req: Request, res: Response): Promise<void> => 
   } catch (error: any) {
     if (error.name === 'ValidationError') {
       const messages = Object.values(error.errors).map((err: any) => err.message);
-      res.status(400).json({ error: 'Validation error', messages });
+      res.status(400).json({ error: 'Erro de validação', messages });
       return;
     }
-    res.status(500).json({ error: 'Failed to update item', message: error.message });
+    res.status(500).json({ error: 'Erro ao atualizar item', message: error.message });
   }
 };
 
@@ -215,12 +239,12 @@ export const deleteItem = async (req: Request, res: Response): Promise<void> => 
   try {
     const item = await CalendarItem.findByIdAndDelete(req.params.id);
     if (!item) {
-      res.status(404).json({ error: 'Item not found' });
+      res.status(404).json({ error: 'Item não encontrado' });
       return;
     }
-    res.json({ message: 'Item deleted successfully' });
+    res.json({ message: 'Item excluído com sucesso' });
   } catch (error) {
-    res.status(500).json({ error: 'Failed to delete item', message: error instanceof Error ? error.message : 'Unknown error' });
+    res.status(500).json({ error: 'Erro ao excluir item', message: error instanceof Error ? error.message : 'Erro desconhecido' });
   }
 };
 

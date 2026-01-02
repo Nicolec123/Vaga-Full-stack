@@ -3,34 +3,125 @@ import Calendar from './components/Calendar';
 import EventModal from './components/EventModal';
 import EventDetailsModal from './components/EventDetailsModal';
 import ThemeToggle from './components/ThemeToggle';
+import ConfirmDialog from './components/ConfirmDialog';
 import { CalendarItemType, CreateCalendarItemDTO } from './types/Event';
 import { calendarItemService } from './services/api';
 
+/**
+ * Estrutura de cache: { "2025-01": CalendarItemType[], "2025-02": CalendarItemType[], ... }
+ * Sistema de cache por mês/ano 
+ * Carrega apenas o mês atual na inicialização
+ * Carrega outros meses sob demanda ao navegar
+ */
+type ItemsCache = Record<string, CalendarItemType[]>;
+
+// Chave para localStorage
+const CACHE_STORAGE_KEY = 'calendar_items_cache';
+
 function App() {
-  const [items, setItems] = useState<CalendarItemType[]>([]);
+  // Carrega cache do localStorage na inicialização
+  const loadCacheFromStorage = (): ItemsCache => {
+    try {
+      const stored = localStorage.getItem(CACHE_STORAGE_KEY);
+      if (stored) {
+        return JSON.parse(stored);
+      }
+    } catch (error) {
+      console.error('Erro ao carregar cache do localStorage:', error);
+    }
+    return {};
+  };
+
+  // Cache de itens organizado por mês/ano 
+  const [itemsCache, setItemsCache] = useState<ItemsCache>(loadCacheFromStorage);
+  // Rastreia o mês atual sendo visualizado
+  const [currentMonth, setCurrentMonth] = useState<{ year: number; month: number }>(() => {
+    const now = new Date();
+    return { year: now.getFullYear(), month: now.getMonth() };
+  });
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
   const [selectedItem, setSelectedItem] = useState<CalendarItemType | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadData();
-  }, []);
+  // Gera chave de cache para um mês específico
 
-  const loadData = async () => {
+  const getCacheKey = (year: number, month: number): string => {
+    return `${year}-${String(month + 1).padStart(2, '0')}`;
+  };
+
+  /**
+   * Obtém todos os itens do cache (mescla todos os meses em cache)
+   * Usado para exibir no calendário
+   */
+  const getAllCachedItems = (): CalendarItemType[] => {
+    return Object.values(itemsCache).flat();
+  };
+
+/**
+ * Carrega os itens de um mês.
+ * 
+ * Usa cache para não buscar novamente meses
+ * que já foram carregados.
+ */
+
+  const loadMonthData = async (year: number, month: number, showLoading = false) => {
+    const cacheKey = getCacheKey(year, month);
+    
+    // Se já está em cache, não recarrega mas define loading como false
+    if (itemsCache[cacheKey]) {
+      if (showLoading) {
+        setIsLoading(false);
+      }
+      return;
+    }
+
     try {
-      setIsLoading(true);
+      if (showLoading) {
+        setIsLoading(true);
+      }
       setError(null);
-      const data = await calendarItemService.getAll();
-      setItems(data);
+      // Busca apenas os itens do mês específico do backend
+      const data = await calendarItemService.getAll(year, month);
+      // Armazena no cache e salva no localStorage
+      setItemsCache(prev => {
+        const newCache = {
+          ...prev,
+          [cacheKey]: data
+        };
+        // Salva no localStorage
+        try {
+          localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(newCache));
+        } catch (error) {
+          console.error('Erro ao salvar cache no localStorage:', error);
+        }
+        return newCache;
+      });
     } catch (err: any) {
       setError(err.response?.data?.error || 'Erro ao carregar dados');
-      console.error('Error loading data:', err);
+      console.error('Erro ao carregar dados do mês:', err);
     } finally {
-      setIsLoading(false);
+      if (showLoading) {
+        setIsLoading(false);
+      }
     }
+  };
+
+  // Carrega mês atual ao montar o componente
+  useEffect(() => {
+    loadMonthData(currentMonth.year, currentMonth.month, true);
+  }, []);
+
+  /**
+   * Handler para mudança de mês no calendário
+   * Carrega o novo mês sob demanda se ainda não estiver em cache
+   */
+  const handleMonthChange = (year: number, month: number) => {
+    setCurrentMonth({ year, month });
+    loadMonthData(year, month, false);
   };
 
   const handleAddEvent = () => {
@@ -50,35 +141,115 @@ function App() {
     setIsDetailsModalOpen(true);
   };
 
+ /**
+ * Atualiza o cache quando um item é criado, atualizado ou removido.
+ * 
+ * No caso de update, também verifica se o item mudou de mês
+ * para manter o cache consistente.
+ */
+
+  const updateCacheForItem = (item: CalendarItemType, action: 'create' | 'update' | 'delete', oldItem?: CalendarItemType) => {
+    const itemDate = new Date(item.date + 'T00:00:00');
+    const itemYear = itemDate.getFullYear();
+    const itemMonth = itemDate.getMonth();
+    const cacheKey = getCacheKey(itemYear, itemMonth);
+
+    setItemsCache(prev => {
+      const monthItems = prev[cacheKey] || [];
+      let newCache: ItemsCache;
+      
+      if (action === 'delete') {
+        // Remove de todos os meses (caso item esteja em cache)
+        newCache = {};
+        Object.keys(prev).forEach(key => {
+          newCache[key] = prev[key].filter(i => i._id !== item._id);
+        });
+      } else if (action === 'update') {
+        // Se item mudou de mês, remove do mês antigo e adiciona ao novo
+        if (oldItem) {
+          const oldDate = new Date(oldItem.date + 'T00:00:00');
+          const oldYear = oldDate.getFullYear();
+          const oldMonth = oldDate.getMonth();
+          const oldCacheKey = getCacheKey(oldYear, oldMonth);
+          
+          // Se mês mudou, remove do mês antigo
+          if (oldCacheKey !== cacheKey) {
+            newCache = {
+              ...prev,
+              [oldCacheKey]: (prev[oldCacheKey] || []).filter(i => i._id !== item._id),
+              [cacheKey]: [...monthItems.filter(i => i._id !== item._id), item]
+            };
+          } else {
+            // Mesmo mês, apenas atualiza
+            newCache = {
+              ...prev,
+              [cacheKey]: monthItems.map(i => i._id === item._id ? item : i)
+            };
+          }
+        } else {
+          // Mesmo mês, apenas atualiza
+          newCache = {
+            ...prev,
+            [cacheKey]: monthItems.map(i => i._id === item._id ? item : i)
+          };
+        }
+      } else { // create
+        // Adiciona novo item ao cache do mês correspondente
+        newCache = {
+          ...prev,
+          [cacheKey]: [...monthItems, item]
+        };
+      }
+
+      // Salva no localStorage sempre que o cache é atualizado
+      try {
+        localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(newCache));
+      } catch (error) {
+        console.error('Erro ao salvar cache no localStorage:', error);
+      }
+
+      return newCache;
+    });
+  };
+
   const handleSaveItem = async (data: CreateCalendarItemDTO, isNote: boolean) => {
     try {
-      await calendarItemService.create(data);
-      await loadData();
+      const newItem = await calendarItemService.create(data);
+      // Atualiza cache ao criar
+      updateCacheForItem(newItem, 'create');
       setIsEventModalOpen(false);
     } catch (err: any) {
-      throw err; // Let the modal handle the error
+      throw err; 
     }
   };
 
   const handleUpdateItem = async (id: string, data: Partial<CreateCalendarItemDTO>, isNote: boolean) => {
     try {
-      await calendarItemService.update(id, data);
-      await loadData();
+      // Obtém item antigo antes de atualizar para verificar se mês mudou
+      const oldItem = getAllCachedItems().find(i => i._id === id);
+      const updatedItem = await calendarItemService.update(id, data);
+      // Atualiza cache ao editar 
+      updateCacheForItem(updatedItem, 'update', oldItem);
       setIsEventModalOpen(false);
       setIsDetailsModalOpen(false);
     } catch (err: any) {
-      throw err; // Let the modal handle the error
+      throw err; 
     }
   };
 
   const handleDeleteItem = async (id: string, isNote: boolean) => {
     try {
-      await calendarItemService.delete(id);
-      await loadData();
+      // Obtém item antes de excluir para saber qual cache atualizar
+      const itemToDelete = getAllCachedItems().find(i => i._id === id);
+      if (itemToDelete) {
+        await calendarItemService.delete(id);
+        // Atualiza cache ao excluir 
+        updateCacheForItem(itemToDelete, 'delete');
+      }
       setIsDetailsModalOpen(false);
       setIsEventModalOpen(false);
     } catch (err: any) {
-      throw err; // Let the modal handle the error
+      throw err; 
     }
   };
 
@@ -89,16 +260,20 @@ function App() {
     // selectedItem is already set, so it will be used in the modal
   };
 
-  const handleDeleteFromDetails = async () => {
+  const handleDeleteFromDetails = () => {
+    // Abre o dialog de confirmação
+    setIsDeleteConfirmOpen(true);
+  };
+
+  const confirmDeleteFromDetails = async () => {
     if (!selectedItem) return;
     const isNote = selectedItem.type === 'note';
-    if (!window.confirm(`Tem certeza que deseja excluir esta ${isNote ? 'nota' : 'evento'}?`)) {
-      return;
-    }
     try {
       await handleDeleteItem(selectedItem._id, isNote);
+      setIsDeleteConfirmOpen(false);
     } catch (err: any) {
       setError(err.response?.data?.error || `Erro ao excluir ${isNote ? 'nota' : 'evento'}`);
+      setIsDeleteConfirmOpen(false);
     }
   };
 
@@ -157,9 +332,10 @@ function App() {
           </div>
         ) : (
           <Calendar
-            items={items}
+            items={getAllCachedItems()}
             onDayClick={handleDayClick}
             onItemClick={handleItemClick}
+            onMonthChange={handleMonthChange}
           />
         )}
 
@@ -187,6 +363,23 @@ function App() {
           item={selectedItem}
           onEdit={handleEditFromDetails}
           onDelete={handleDeleteFromDetails}
+        />
+
+        {/* Confirm Delete Dialog */}
+        <ConfirmDialog
+          isOpen={isDeleteConfirmOpen}
+          onClose={() => setIsDeleteConfirmOpen(false)}
+          onConfirm={confirmDeleteFromDetails}
+          title="Confirmar Exclusão"
+          message={selectedItem ? `Tem certeza que deseja excluir ${selectedItem.type === 'note' ? 'esta nota' : 'este evento'}?` : ''}
+          confirmText="Excluir"
+          cancelText="Cancelar"
+          variant="danger"
+          icon={
+            <svg className="w-8 h-8 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          }
         />
       </div>
     </div>

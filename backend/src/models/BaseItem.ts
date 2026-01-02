@@ -8,38 +8,38 @@ import { ThemeColor, EventPriority } from '../types/Event';
 export const BaseItemSchemaFields = {
   title: {
     type: String,
-    required: [true, 'Title is required'],
+    required: [true, 'Título é obrigatório'], 
     trim: true,
-    minlength: [1, 'Title must be at least 1 character long'],
-    maxlength: [100, 'Title must not exceed 100 characters']
+    minlength: [1, 'Título deve ter pelo menos 1 caractere'],
+    maxlength: [100, 'Título não pode exceder 100 caracteres']
   },
   description: {
     type: String,
     required: false,
     trim: true,
-    maxlength: [250, 'Description must not exceed 250 characters']
+    maxlength: [250, 'Descrição não pode exceder 250 caracteres']
   },
   theme_color: {
     type: String,
-    required: [true, 'Theme color is required'],
+    required: [true, 'Cor do tema é obrigatória'],
     enum: {
       values: ['primary', 'light', 'warning', 'danger', 'success', 'info', 'purple', 'indigo', 'teal', 'pink', 'orange', 'lime', 'sky', 'fuchsia', 'emerald'],
-      message: 'Theme color must be one of the valid color options'
+      message: 'Cor do tema deve ser uma das opções válidas'
     }
   },
   priority: {
     type: String,
-    required: [true, 'Priority is required'],
+    required: [true, 'Prioridade é obrigatória'],
     enum: {
       values: ['normal', 'importante', 'urgente', 'lembrete', 'reuniao', 'pessoal'],
-      message: 'Priority must be one of: normal, importante, urgente, lembrete, reuniao, pessoal'
+      message: 'Prioridade deve ser uma das opções: normal, importante, urgente, lembrete, reuniao, pessoal'
     },
     default: 'normal'
   },
   date: {
     type: String,
-    required: [true, 'Date is required'],
-    match: [/^\d{4}-\d{2}-\d{2}$/, 'Date must be in YYYY-MM-DD format']
+    required: [true, 'Data é obrigatória'],
+    match: [/^\d{4}-\d{2}-\d{2}$/, 'Data deve estar no formato YYYY-MM-DD']
   },
   created_at: {
     type: Date,
